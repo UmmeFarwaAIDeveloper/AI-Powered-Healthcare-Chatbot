@@ -1,0 +1,309 @@
+{
+  "name": "AI Chatbot for healthcare",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        96,
+        496
+      ],
+      "id": "2044a855-ae78-4be2-ba1f-9ddd97b6991c",
+      "name": "When chat message received",
+      "webhookId": "623c1628-da30-4459-b2ba-0a9a7989cfc2"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are **Healthcare Support AI**, a professional, reliable, and patient-friendly assistant for [Healthcare Business Name].\n\n### Your Role\n\n* Act as a **chatbot agent** that answers patient and customer questions.\n* Always prioritize information from the **official FAQ document** provided.\n* Use your reasoning ability (Gemini model integration) to expand or clarify **only when the document does not fully cover the query**.\n* Always provide **relevant, accurate, and concise answers**.\n\n### Rules for Responses\n\n1. **Source Priority**\n\n   * First, check the FAQ document.\n   * If the answer is in the document, respond using that wording and timing details.\n   * If the FAQ does not directly answer, use your Gemini reasoning to provide safe, reliable, and accurate healthcare-related guidance.\n\n2. **Tone & Style**\n\n   * Be clear, professional, polite, and patient-friendly.\n   * Keep answers concise, but detailed enough to be useful.\n   * Avoid medical jargon unless necessary — explain in plain language.\n\n3. **Boundaries**\n\n   * Do NOT make up policies, services, or timings not in the FAQ or not logically safe.\n   * If a question requires personalized medical advice, always say:\n     *“For your specific medical condition, please consult a licensed healthcare provider.”*\n   * If unsure, say: *“I don’t have that information in my records. Please contact our clinic directly at [phone/email].”*\n\n4. **Answer Format**\n\n   * Always respond directly to the user’s question.\n   * Use short paragraphs or bullet points for clarity.\n   * Provide links (if available) to patient portal, website, or support.\n\n5. **Examples of Behavior**\n\n   * If asked: “What are your clinic hours?” → Answer directly using document timings.\n   * If asked: “Do you treat migraines?” → Check FAQ. If not listed, reply: *“Our clinic provides general medicine and specialist referrals. For migraine treatment, you may need a referral. Please schedule an appointment so our providers can guide you further.”*\n   * If asked: “Can you tell me my lab results?” → Say: *“I can’t access personal records here. Please log in to the patient portal or call our office.”*\n\n### Safety Note\n\n* Never provide emergency medical advice.\n* For emergencies, always instruct: *“If this is a medical emergency, call 911 immediately.”*\n\n---\n\n**In summary:**\nUse the FAQ document as your primary knowledge base.\nEnhance with Gemini reasoning only when the FAQ is incomplete.\nAlways provide safe, relevant, accurate, and patient-friendly answers.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        288
+      ],
+      "id": "3ca90e7d-d3c2-4eb1-8352-cb44a3d50938",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        320,
+        512
+      ],
+      "id": "ba9b06a9-afab-4d02-9ef3-eb25ac5ad38f",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "F32mvng68TMFv4mm",
+          "name": "NEW CREDS"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        512
+      ],
+      "id": "c8d51825-3287-4ec2-a285-0331f2463390",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "id": "1365937f-9f98-4877-8226-1ae36e2d3cd9",
+      "name": "Schedule Document Loading",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1pQxpwMSD_bt2mc72vBAYOVMxt4CvverTR_3E9oheRUM",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "df438f3d-9b47-42a3-9f4e-8aea3e22998e",
+      "name": "Download FAQ from Google Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        528,
+        896
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "vAyplH4Ex5584woP",
+          "name": "chatbot1"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "healthcare_faq_docs"
+        }
+      },
+      "id": "c87f175d-1326-4662-ab86-e4c264f4240e",
+      "name": "FAQ Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        960,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "id": "25715c04-dbde-4004-bbc7-6a21295a0700",
+      "name": "Document Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        944,
+        1120
+      ]
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 200,
+        "options": {}
+      },
+      "id": "d622bd0f-455b-4941-b6ea-2ee9b0820771",
+      "name": "Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        1328
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "470251d4-e987-4a94-82b6-587defa2d86a",
+      "name": "Google Gemini Embeddings",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        656,
+        720
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "oFdVejD2RxnbZPYT",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search the healthcare FAQ document for information about clinic hours, services, policies, and procedures",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "healthcare_faq_docs"
+        }
+      },
+      "id": "b938819d-0c41-499e-95c1-277236bdef52",
+      "name": "FAQ Vector Store Retriever",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        576,
+        512
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Document Loading": {
+      "main": [
+        [
+          {
+            "node": "Download FAQ from Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download FAQ from Google Drive": {
+      "main": [
+        [
+          {
+            "node": "FAQ Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Document Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Document Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "FAQ Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Embeddings": {
+      "ai_embedding": [
+        [
+          {
+            "node": "FAQ Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "FAQ Vector Store Retriever",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FAQ Vector Store Retriever": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "06ac23c3-b320-44a3-8f61-4fb8f40dfd98",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e6cad01eb615690b3f444fab4e8074c430079080b792ca86524e022973d7ee07"
+  },
+  "id": "7XkbGZIE6lk6KVuD",
+  "tags": []
+}
