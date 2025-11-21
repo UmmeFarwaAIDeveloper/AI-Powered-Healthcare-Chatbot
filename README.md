@@ -66,7 +66,3 @@ You can watch the full workflow demonstration here: (https://drive.google.com/fi
 
 
 
-
-6. License
-
-MIT License.
